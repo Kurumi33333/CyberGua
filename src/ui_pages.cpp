@@ -14,6 +14,29 @@ namespace {
 U8g2_for_TFT_eSPI zh;
 bool zhReady = false;
 
+const char* zhMode(CastMode mode) {
+    switch (mode) {
+        case CastMode::MeiHuaTime: return "梅花时间";
+        case CastMode::CoinLiuYao: return "铜钱六爻";
+        case CastMode::YarrowSim: return "蓍草模拟";
+        default: return "未知";
+    }
+}
+
+const char* zhTrigram(uint8_t meiHuaNumber) {
+    switch (meiHuaNumber) {
+        case 1: return "乾";
+        case 2: return "兑";
+        case 3: return "离";
+        case 4: return "震";
+        case 5: return "巽";
+        case 6: return "坎";
+        case 7: return "艮";
+        case 8: return "坤";
+        default: return "？";
+    }
+}
+
 void beginZh(TFT_eSprite& s, uint16_t color) {
     if (!zhReady) {
         zh.begin(s);
@@ -96,10 +119,10 @@ void UiPages::drawSummary(DisplayDriver& display, const GuaResult* result) {
     }
 
     char line[80];
-    std::snprintf(line, sizeof(line), "%s  种子%08lX", castModeName(result->mode), static_cast<unsigned long>(result->seed));
+    std::snprintf(line, sizeof(line), "%s  种子%08lX", zhMode(result->mode), static_cast<unsigned long>(result->seed));
     drawZhCenter(s, line, 160, 38, Theme::GOLD);
 
-    std::snprintf(line, sizeof(line), "主卦 %s%s  M%02u", trigramName(result->upperTrigram), trigramName(result->lowerTrigram), result->mainHexagramIndex);
+    std::snprintf(line, sizeof(line), "主卦 %s%s  M%02u", zhTrigram(result->upperTrigram), zhTrigram(result->lowerTrigram), result->mainHexagramIndex);
     drawZhCenter(s, line, 160, 68, Theme::RED_ORANGE);
 
     std::snprintf(line, sizeof(line), "动爻 %u   %s", result->movingYao, result->hasChangingYao ? "有变爻" : "无变爻");
@@ -175,7 +198,7 @@ void UiPages::drawDetail(DisplayDriver& display, const GuaResult* result, uint8_
         }
     } else {
         char buf[64];
-        std::snprintf(buf, sizeof(buf), "模式 %s", castModeName(result->mode));
+        std::snprintf(buf, sizeof(buf), "模式 %s", zhMode(result->mode));
         drawZh(s, buf, 18, 62, Theme::WHITE);
         std::snprintf(buf, sizeof(buf), "种子 %08lX", static_cast<unsigned long>(result->seed));
         drawZh(s, buf, 18, 86, Theme::WHITE);
