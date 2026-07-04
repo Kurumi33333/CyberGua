@@ -1,7 +1,8 @@
 #pragma once
 
 #include <TFT_eSPI.h>
-#include "gua_engine.h"
+
+#include "types.h"
 
 namespace CyberGua::UI {
 
@@ -10,4 +11,4 @@ void drawBoot(TFT_eSPI& tft);
 void drawGua(TFT_eSPI& tft, const GuaResult& gua);
 void drawFooter(TFT_eSPI& tft, const char* text);
 
-}
+}  // namespace CyberGua::UI
