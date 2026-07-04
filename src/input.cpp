@@ -6,16 +6,16 @@
 namespace CyberGua {
 
 void InputDriver::begin() {
-    nextButton_.pin = Pins::BUTTON_NEXT;
-    confirmButton_.pin = Pins::BUTTON_CONFIRM;
+    topButton_.pin = Pins::BUTTON_TOP;
+    bottomButton_.pin = Pins::BUTTON_BOTTOM;
 
-    pinMode(nextButton_.pin, INPUT_PULLUP);
-    pinMode(confirmButton_.pin, INPUT_PULLUP);
+    pinMode(topButton_.pin, INPUT_PULLUP);
+    pinMode(bottomButton_.pin, INPUT_PULLUP);
 
-    nextButton_.stableLevel = digitalRead(nextButton_.pin);
-    nextButton_.lastReadLevel = nextButton_.stableLevel;
-    confirmButton_.stableLevel = digitalRead(confirmButton_.pin);
-    confirmButton_.lastReadLevel = confirmButton_.stableLevel;
+    topButton_.stableLevel = digitalRead(topButton_.pin);
+    topButton_.lastReadLevel = topButton_.stableLevel;
+    bottomButton_.stableLevel = digitalRead(bottomButton_.pin);
+    bottomButton_.lastReadLevel = bottomButton_.stableLevel;
 
     Serial.println("[INPUT] buttons initialized");
 }
@@ -23,20 +23,20 @@ void InputDriver::begin() {
 InputEvent InputDriver::poll() {
     const uint32_t now = millis();
 
-    InputEvent nextEvent = updateButton(
-        nextButton_,
-        InputEvent::ButtonNextShort,
-        InputEvent::ButtonNextLong,
+    InputEvent topEvent = updateButton(
+        topButton_,
+        InputEvent::ButtonTopShort,
+        InputEvent::ButtonTopLong,
         now
     );
-    if (nextEvent != InputEvent::None) {
-        return nextEvent;
+    if (topEvent != InputEvent::None) {
+        return topEvent;
     }
 
     return updateButton(
-        confirmButton_,
-        InputEvent::ButtonConfirmShort,
-        InputEvent::ButtonConfirmLong,
+        bottomButton_,
+        InputEvent::ButtonBottomShort,
+        InputEvent::ButtonBottomLong,
         now
     );
 }

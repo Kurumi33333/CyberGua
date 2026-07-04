@@ -23,8 +23,8 @@ private:
 
     InputEvent updateButton(ButtonState& button, InputEvent shortEvent, InputEvent longEvent, uint32_t nowMs);
 
-    ButtonState nextButton_{};
-    ButtonState confirmButton_{};
+    ButtonState topButton_{};
+    ButtonState bottomButton_{};
 };
 
 }  // namespace CyberGua

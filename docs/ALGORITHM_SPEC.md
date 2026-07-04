@@ -83,6 +83,7 @@ UI 绘制时需要反向从上到下绘制。
 enum class CastMode : uint8_t {
     MeiHuaTime,
     CoinLiuYao,
+    DigitalRitual,
     YarrowSim
 };
 ```
@@ -136,18 +137,28 @@ struct HexagramInfo {
 struct GuaResult {
     CastMode mode;
     uint32_t timestamp;
+    DateTime dateTime;
+    TimeStatus timeStatus;
+    GanzhiDateTime ganzhi;
+    MeiHuaNumbers meiHua;
 
     YaoType originalYaos[6];
+    YaoType huYaos[6];
     YaoType changedYaos[6];
 
     uint8_t upperTrigram;
     uint8_t lowerTrigram;
+    uint8_t huUpperTrigram;
+    uint8_t huLowerTrigram;
+    uint8_t changedUpperTrigram;
+    uint8_t changedLowerTrigram;
 
     uint8_t mainHexagramIndex;
     uint8_t huHexagramIndex;
     uint8_t changedHexagramIndex;
 
     uint8_t movingYao;         // 1~6，0 表示无
+    uint8_t changingYaoMask;   // bit0 = 初爻，bit5 = 上爻
     bool hasChangingYao;
 
     uint32_t seed;
@@ -203,7 +214,7 @@ mod 6 结果为 0 时，按 6 处理
 
 梅花易数时间起卦通常只有一个动爻。
 
-## 5. 三枚铜钱六爻
+## 5. 数字六爻 / 三枚铜钱六爻
 
 ### 5.1 目标
 
@@ -216,11 +227,10 @@ mod 6 结果为 0 时，按 6 处理
 
 ### 5.2 单爻生成
 
-每爻模拟三枚铜钱：
+六爻入口采用 18 步数字起卦：每次确认键短按即时生成一个 `2` 或 `3`，每三个数字相加生成一爻。不得预生成 18 个数字。
 
 ```text
-正面 = 3
-反面 = 2
+单次取数 = 2 或 3
 三枚相加：
 6 = 老阴
 7 = 少阳
@@ -243,6 +253,16 @@ mod 6 结果为 0 时，按 6 处理
 从初爻到上爻
 ```
 
+流程：
+
+```text
+第 1~3 次确认键 -> 初爻
+第 4~6 次确认键 -> 二爻
+...
+第 16~18 次确认键 -> 上爻
+完成后进入摘要页
+```
+
 ### 5.3 随机源
 
 不得直接调用 `random()`。必须使用 `RandomSource`。
@@ -252,23 +272,30 @@ mod 6 结果为 0 时，按 6 处理
 - esp_random()
 - millis()
 - micros()
-- 用户按键按下时间扰动
+- 每次用户确认键按下时间扰动
 
 ## 6. 蓍草法模拟
 
 ### 6.1 第一版定位
 
-第一版可先保留接口，后续完善具体模拟流程。
+第一版提供基础概率模拟，使用传统蓍草法结果权重：
+
+| 爻 | 概率权重 |
+|---|---|
+| 老阴 | 1/16 |
+| 少阳 | 5/16 |
+| 少阴 | 7/16 |
+| 老阳 | 3/16 |
 
 接口必须存在：
 
 ```cpp
-GuaResult castByYarrowSim(const RandomSource& random);
+GuaResult castByYarrowSim(const DateTime& dateTime, TimeStatus timeStatus, const GanzhiDateTime& ganzhi);
 ```
 
 ### 6.2 后续要求
 
-蓍草法模拟应尽量还原传统概率分布，而不是简单平均随机。
+后续可以继续补完整“三变成一爻”的过程日志，但结果概率不得退化为简单平均随机。
 
 ## 7. 主卦计算
 
@@ -406,21 +433,24 @@ int calculateMonthBySolarTerm(const DateTime& time);
 时间源优先级：
 
 1. 手动设置时间
-2. NVS 保存时间基准 + millis 推进
-3. 编译时间兜底
+2. NTP 校准时间
+3. NVS 保存时间基准 + millis 推进
+4. 编译时间兜底
 
 必须标记时间状态：
 
 ```cpp
 enum class TimeStatus {
-    ValidManual,
-    ValidNvsBase,
-    FallbackCompileTime,
-    Invalid
+    FallbackCompileTime = 0,
+    ValidManual = 1,
+    ValidNvsBase = 2,
+    Invalid = 3,
+    ValidNtp = 4
 };
 ```
 
 如果使用编译时间兜底，UI 需要显示时间未校准提示。
+如果 NTP 成功，UI 需要显示网络校准状态；NTP 失败不得覆盖已有有效时间源。
 
 ## 14. AI 解卦接口
 

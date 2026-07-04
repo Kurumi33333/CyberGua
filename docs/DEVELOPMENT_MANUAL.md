@@ -23,6 +23,7 @@
 - 时间系统
 - 数据表
 - 字体策略
+- 动画规范
 - 测试方案
 - 版本路线
 
@@ -109,7 +110,7 @@ CyberGua 是一款基于 ESP32-S3 与 LILYGO T-Display-S3 的日常起卦设备�
 | 防闪烁 | TFT_eSPI Sprite 双缓冲 |
 | 存储 | Preferences / NVS |
 | 时间 | 真实时间输入 + NVS 时间基准 + 编译时间兜底 |
-| 联网 | 第一阶段不做，后续 NTP |
+| 联网 | Wi-Fi 凭据串口配置 + NTP 校时 |
 | 字体 | 裁剪中文字库，优先清晰 |
 
 ## 6. 软件架构
@@ -150,7 +151,9 @@ CyberGua/
 │  ├─ DEVELOPMENT_MANUAL.md
 │  ├─ CODING_RULES.md
 │  ├─ UI_SPEC.md
+│  ├─ ANIMATION_SPEC.md
 │  ├─ ALGORITHM_SPEC.md
+│  ├─ THIRD_PARTY_NOTICES.md
 │  ├─ ROADMAP.md
 │  └─ TEST_PLAN.md
 ├─ include/
@@ -228,10 +231,10 @@ private:
 ```cpp
 enum class InputEvent {
     None,
-    ButtonNextShort,
-    ButtonNextLong,
-    ButtonConfirmShort,
-    ButtonConfirmLong
+    ButtonTopShort,
+    ButtonTopLong,
+    ButtonBottomShort,
+    ButtonBottomLong
 };
 ```
 
@@ -239,10 +242,10 @@ enum class InputEvent {
 
 | 操作 | 功能 |
 |---|---|
-| 侧键短按 | 切换页面 |
-| BOOT 短按 | 确认 / 起卦 / 下一详情 |
-| BOOT 长按 | 重新起卦 |
-| 侧键长按 | 返回首页 / 设置页 |
+| 右侧上键短按 | 切换入口 / 返回上一层 |
+| 右侧下键短按 | 起卦 / 进入 / 下一详情 |
+| 右侧上键长按 | 进入或退出设置页 |
+| 右侧下键长按 | 重新起卦 |
 | 复位键 | 仅硬件重启 |
 
 ### 7.3 Display 模块
@@ -275,6 +278,8 @@ enum class InputEvent {
 - 绘制主卦/互卦/变卦三栏页
 
 UI 不允许计算卦象。
+
+动画细则见 `docs/ANIMATION_SPEC.md`。开场、页面切换、时间起卦打字机和三卦依次出现必须按动画 token 实现，不允许在页面代码里散落魔法数字。六爻逐条生成作为后续预留，不叠加到当前起卦页。
 
 ### 7.5 Gua Engine 模块
 
@@ -322,6 +327,30 @@ UI 不允许计算卦象。
 
 如果设备完全断电，且没有联网和 RTC，ESP32 无法知道断电期间经过了多久。因此 v1.0 前必须考虑 NTP 或 RTC。
 
+当前阶段手动设时入口为串口命令：
+
+```text
+T=<unix_epoch>
+TIME yyyy-mm-dd hh:mm:ss
+WIFI=<ssid>,<password>
+TZ=<hour>
+NTP
+```
+
+例如：
+
+```text
+T=1783181400
+TIME 2026-07-04 21:30:00
+WIFI=your_ssid,your_password
+TZ=8
+NTP
+```
+
+命令成功后必须写入 NVS，并成为后续时间起卦使用的时间源。`T=` 使用 Unix epoch 转换为设备内部 `DateTime`。后续可在设置页复用同一 `TimeService::setManualTime()` 接口实现两键编辑。
+
+`WIFI=` 保存凭据，不在日志输出密码。`TZ=` 保存整小时 UTC 偏移，默认 `UTC+8`。`NTP` 使用已保存 Wi-Fi 凭据联网校时，成功后写入 `TimeService::setNtpTime()` 和 NVS，时间状态为 `ValidNtp`；断网或失败时保留原有时间源。
+
 ### 7.8 Storage 模块
 
 职责：
@@ -336,14 +365,15 @@ UI 不允许计算卦象。
 
 ```cpp
 struct GuaHistoryItem {
-    uint32_t timestamp;
+    DateTime dateTime;
     CastMode mode;
     GanzhiDateTime ganzhi;
-    uint8_t mainGuaIndex;
-    uint8_t huGuaIndex;
-    uint8_t changedGuaIndex;
+    uint8_t mainHexagramIndex;
+    uint8_t huHexagramIndex;
+    uint8_t changedHexagramIndex;
     uint8_t movingYao;
     bool hasChangingYao;
+    TimeStatus timeStatus;
 };
 ```
 
@@ -389,7 +419,7 @@ class NullBuzzerDriver;
 | BaguaNatureTitle | 八卦自然标题页 |
 | LiuYaoTitle | 六爻标题页 |
 | Casting | 起卦动画页 |
-| Summary | 起卦摘要页 |
+| Summary | 起卦摘要页，当前作为备用页 |
 | TripleGua | 主卦/互卦/变卦三栏页 |
 | Detail | 卦辞/爻辞详情页 |
 | History | 历史记录页 |
@@ -408,7 +438,8 @@ class NullBuzzerDriver;
 - 页面切换
 - 按键起卦
 - 起卦动画
-- 起卦摘要页
+- 起卦完成后直接进入主卦/互卦/变卦三栏页
+- 起卦摘要页保留为备用/调试页，不作为默认落点
 - 主卦/互卦/变卦三栏页
 - 详情页
 - 当前干支时间显示
@@ -425,9 +456,18 @@ class NullBuzzerDriver;
 |---|---|---|
 | MeiHuaTime | 梅花易数时间起卦 | 默认模式 |
 | CoinLiuYao | 三枚铜钱六爻 | 随机/按键扰动 |
+| DigitalRitual | 18 步数字六爻 | 每次确认键即时取 2 或 3 |
 | YarrowSim | 蓍草法模拟 | 后续完善 |
 
 第一版默认使用梅花易数时间起卦。
+
+标题入口与起卦模式映射：
+
+| 标题入口 | 起卦模式 |
+|---|---|
+| 黄历 | MeiHuaTime |
+| 八卦自然 | YarrowSim |
+| 六爻 | DigitalRitual |
 
 ## 11. 卦辞爻辞范围
 
@@ -488,6 +528,8 @@ class NullBuzzerDriver;
 - 长时间运行测试
 
 每个版本必须有验收标准，详见 `docs/TEST_PLAN.md`。
+
+动画验收必须同时参考 `docs/ANIMATION_SPEC.md`。
 
 ## 14. 后续扩展
 
