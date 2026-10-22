@@ -6,3 +6,22 @@
 .DS_Store
 Thumbs.db
 cybergua_reference_pack
+
+# AI tool config and local state (kept on disk, not published)
+/.claude/
+/.agents/
+/.codex/
+/.impeccable/
+/AGENTS.md
+/CLAUDE.md
+/skills-lock.json
+/.codebuffignore
+/.freebuffignore
+
+# Secrets and local state
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+*.log
