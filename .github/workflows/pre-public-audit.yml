@@ -1,0 +1,37 @@
+name: Pre-public history audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pre-public-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          lfs: false
+          submodules: false
+      - name: Scan all fetched Git refs with Gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/audit"
+          image=ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:e4037a313035c932d6b14b934edc5da9bbf6212b52da0b94870e1448ed4b8e2b
+          docker pull "$image"
+          docker run --rm --network none --user "$(id -u):$(id -g)" -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/audit:/report" "$image" git /repo --log-opts="--all --full-history" --redact=100 --report-format=json --report-path=/report/findings.json --no-banner --exit-code=0 >/dev/null 2>&1
+          python3 - <<'PY'
+          import json, pathlib, os
+          p = pathlib.Path(os.environ['RUNNER_TEMP']) / 'audit' / 'findings.json'
+          findings = json.loads(p.read_text()) or []
+          print('Gitleaks findings:', len(findings))
+          for f in findings:
+              print(json.dumps({k:f.get(k) for k in ('RuleID','File','StartLine','Commit')}, ensure_ascii=True))
+          PY
+          git rev-list --all --count
+          git for-each-ref --format='%(refname)' refs/remotes/origin refs/tags | wc -l
+          rm -rf "$RUNNER_TEMP/audit"
