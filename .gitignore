@@ -25,3 +25,18 @@ cybergua_reference_pack
 node_modules/
 dist/
 *.log
+
+# Local credentials and authenticated browser state (never commit)
+!.env.sample
+!.env.template
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.key
+id_rsa
+id_ed25519
+storage-state.json
+storage_state.json
+cookies.json
+*.har
