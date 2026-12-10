@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" aria-labelledby="t d">
+<title id="t">CyberGua 三卦界面示意</title>
+<desc id="d">以乾卦初爻变动为例，屏幕并列主卦、互卦和变卦；SIDE 返回，BOOT 进入详情。根据固件页面绘制，非实机拍摄。</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#151722"/><stop offset="1" stop-color="#0e1016"/></linearGradient>
+ <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#8090ad" opacity=".2"/></pattern>
+</defs>
+<rect width="960" height="470" rx="30" fill="url(#bg)"/>
+<rect width="960" height="470" rx="30" fill="url(#grid)"/>
+<g font-family="system-ui,'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">
+ <text x="49" y="54" fill="#ffbd70" font-size="18" font-weight="700" letter-spacing="3">CYBERGUA</text>
+ <text x="49" y="104" fill="#f4f3ef" font-size="38" font-weight="750">同屏看三卦</text>
+ <text x="909" y="55" text-anchor="end" fill="#a6adc1" font-size="18">固件界面示意</text>
+ <rect x="49" y="133" width="512" height="272" rx="16" fill="#080909" stroke="#525869" stroke-width="2"/>
+ <rect x="50" y="134" width="510" height="43" rx="15" fill="#24252d"/>
+ <path d="M50 160h510v17H50z" fill="#24252d"/>
+ <text x="68" y="162" fill="#ffca74" font-size="20" font-weight="700">三卦</text>
+ <text x="542" y="162" text-anchor="end" fill="#a9aab9" font-size="17">320 × 170 TFT</text>
+ <path d="M222 190v185m160-185v185" stroke="#32323a"/>
+ <text x="142" y="211" text-anchor="middle" fill="#f8ce82" font-size="22" font-weight="700">主卦</text><path d="M98 233h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M98 253h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M98 273h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M98 293h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M98 313h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M98 333h88" fill="none" stroke="#73e0d7" stroke-width="7" stroke-linecap="round"/>
+ <circle cx="199" cy="333" r="3.5" fill="#73e0d7"/>
+ <text x="142" y="380" fill="#f99958" text-anchor="middle" font-size="22" font-weight="650">01 乾</text><text x="302" y="211" text-anchor="middle" fill="#f8ce82" font-size="22" font-weight="700">互卦</text><path d="M258 233h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M258 253h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M258 273h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M258 293h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M258 313h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/><path d="M258 333h88" fill="none" stroke="#f99958" stroke-width="7" stroke-linecap="round"/>
+ 
+ <text x="302" y="380" fill="#f99958" text-anchor="middle" font-size="22" font-weight="650">01 乾</text><text x="462" y="211" text-anchor="middle" fill="#f8ce82" font-size="22" font-weight="700">变卦</text><path d="M418 233h88" fill="none" stroke="#73e0d7" stroke-width="7" stroke-linecap="round"/><path d="M418 253h88" fill="none" stroke="#73e0d7" stroke-width="7" stroke-linecap="round"/><path d="M418 273h88" fill="none" stroke="#73e0d7" stroke-width="7" stroke-linecap="round"/><path d="M418 293h88" fill="none" stroke="#73e0d7" stroke-width="7" stroke-linecap="round"/><path d="M418 313h88" fill="none" stroke="#73e0d7" stroke-width="7" stroke-linecap="round"/><path d="M418 333h34m20 0h34" fill="none" stroke="#73e0d7" stroke-width="7" stroke-linecap="round"/>
+ 
+ <text x="462" y="380" fill="#73e0d7" text-anchor="middle" font-size="22" font-weight="650">44 姤</text>
+ <rect x="605" y="142" width="94" height="34" rx="8" fill="#32303a" stroke="#645a63"/>
+ <text x="652" y="166" text-anchor="middle" fill="#f1edf1" font-size="17" font-weight="700">SIDE</text>
+ <text x="605" y="209" fill="#f1f2f8" font-size="24" font-weight="700">返回首页</text>
+ <text x="605" y="236" fill="#a6adc1" font-size="18">长按进设置</text>
+ <path d="M605 258h306" stroke="#393d4a"/>
+ <rect x="605" y="279" width="94" height="34" rx="8" fill="#153834" stroke="#3e756c"/>
+ <text x="652" y="303" text-anchor="middle" fill="#a1f4e5" font-size="17" font-weight="700">BOOT</text>
+ <text x="605" y="346" fill="#f1f2f8" font-size="24" font-weight="700">继续看详情</text>
+ <text x="605" y="373" fill="#a6adc1" font-size="18">长按可重新起卦</text>
+ <text x="49" y="440" fill="#a6adc1" font-size="17">示例：乾卦初爻动，变为姤卦。</text>
+</g></svg>
